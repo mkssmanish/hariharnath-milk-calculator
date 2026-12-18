@@ -1,795 +1,433 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Milk Price Calculator | Dairy Society FAT &amp; SNF Rate Tool</title>
-    <meta name="description" content="Simple and elegant Milk Price Calculator for dairy societies. Calculate milk rates instantly using Quantity (Litres), FAT %, and SNF %.">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- SheetJS (xlsx) for optional client-side Excel/CSV upload -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HariHarnath Milk Price Calculator</title>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --border: #d9e2ec;
+      --error-bg: #fdecea;
+      --error-text: #b71c1c;
+    }
 
-    <!-- Tailwind Custom Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            600: '#059669',
-                            700: '#047857',
-                            800: '#065f46',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    <style>
-        /* Smooth view transitions */
-        .page-view {
-            display: none;
-            animation: fadeIn 0.25s ease-in-out;
-        }
-        .page-view.active {
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-        /* Custom subtle scrollbar for the Rate Chart table */
-        .table-scroll::-webkit-scrollbar {
-            height: 8px;
-            width: 8px;
-        }
-        .table-scroll::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-        .table-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        .table-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
 
-        /* Sticky first column for mobile rate chart readability */
-        .sticky-col {
-            position: sticky;
-            left: 0;
-            z-index: 10;
-        }
-    </style>
+    .nav-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    nav a {
+      color: #e8f5e9;
+      text-decoration: none;
+      margin-left: 1.25rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    nav a:hover, nav a.active {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary-light);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    button:hover {
+      background: var(--primary-light);
+    }
+
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      border-radius: 8px;
+      display: none;
+      text-align: center;
+    }
+
+    .result-box.success {
+      display: block;
+      background: #e8f5e9;
+      border: 1px solid #a5d6a7;
+      color: var(--primary);
+    }
+
+    .result-box.error {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid #f5c6cb;
+      color: var(--error-text);
+    }
+
+    .total-price {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0.25rem 0;
+    }
+
+    .rate-detail {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .info-section {
+      margin-top: 2rem;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .info-section h2 {
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #fff;
+      margin-top: 2rem;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      margin: 0 0.5rem;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-800">
+<body>
 
-    <!-- ==================== HEADER / NAVIGATION ==================== -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                
-                <!-- Brand Logo / Title -->
-                <button onclick="switchView('home')" class="flex items-center space-x-3 text-left focus:outline-none group">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm group-hover:bg-emerald-700 transition-colors">
-                        <!-- Inline SVG Milk Drop Icon -->
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="block text-lg font-bold text-slate-900 leading-tight">Milk Price Calculator</span>
-                        <span class="block text-xs text-slate-500 font-medium">Dairy Society Rate Tool</span>
-                    </div>
-                </button>
+  <header>
+    <div class="nav-container">
+      <div class="brand">HariHarnath Dairy Calculator</div>
+      <nav>
+        <a onclick="showPage('home')" id="nav-home" class="active">Calculator</a>
+        <a onclick="showPage('about')" id="nav-about">About</a>
+        <a onclick="showPage('contact')" id="nav-contact">Contact</a>
+        <a onclick="showPage('privacy')" id="nav-privacy">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
 
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden md:flex items-center space-x-1" aria-label="Main Navigation">
-                    <button onclick="switchView('home')" data-nav="home" class="nav-link px-3 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-700 bg-emerald-50">Home</button>
-                    <button onclick="switchView('chart')" data-nav="chart" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors">Rate Chart</button>
-                    <button onclick="switchView('about')" data-nav="about" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors">About Us</button>
-                    <button onclick="switchView('contact')" data-nav="contact" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors">Contact</button>
-                    <button onclick="switchView('privacy')" data-nav="privacy" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors">Privacy Policy</button>
-                </nav>
+  <main>
+    <section id="page-home" class="page-section active">
+      <div class="card">
+        <h1>Milk Price Calculator</h1>
+        <p class="subtitle">Enter milk quantity, FAT %, and SNF % to calculate the total price.</p>
 
-                <!-- Mobile Menu Toggle Button -->
-                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Toggle Menu">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path id="menu-icon-open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                        <path id="menu-icon-close" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
+        <form id="calc-form" onsubmit="calculatePrice(event)">
+          <div class="form-group">
+            <label for="milkQty">Milk Quantity (in Litres)</label>
+            <input type="number" id="milkQty" step="0.01" min="0.01" placeholder="e.g. 1.5" required />
+          </div>
+
+          <div class="form-group">
+            <label for="fatPct">FAT % (3.0 to 10.0)</label>
+            <input type="number" id="fatPct" step="0.1" placeholder="e.g. 5.6" required />
+          </div>
+
+          <div class="form-group">
+            <label for="snfPct">SNF % (8.0 to 9.5)</label>
+            <input type="number" id="snfPct" step="0.1" placeholder="e.g. 8.4" required />
+          </div>
+
+          <button type="submit">Calculate Total Price</button>
+        </form>
+
+        <div id="resultBox" class="result-box"></div>
+
+        <div class="info-section">
+          <h2>How It Works</h2>
+          <p>
+            This tool calculates the total value of milk based on the society's fixed FAT (3.0–10.0%)
+            and SNF (8.0–9.5%) rate chart. If an entered FAT or SNF value falls outside the valid
+            range or is not present in the chart, the calculator displays <strong>Not in range</strong>.
+          </p>
         </div>
-
-        <!-- Mobile Dropdown Navigation -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-100 bg-white px-4 pt-2 pb-4 space-y-1 shadow-md">
-            <button onclick="switchView('home'); toggleMobileMenu();" data-nav-mobile="home" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50">Home (Calculator)</button>
-            <button onclick="switchView('chart'); toggleMobileMenu();" data-nav-mobile="chart" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Rate Chart</button>
-            <button onclick="switchView('about'); toggleMobileMenu();" data-nav-mobile="about" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">About Us</button>
-            <button onclick="switchView('contact'); toggleMobileMenu();" data-nav-mobile="contact" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Contact</button>
-            <button onclick="switchView('privacy'); toggleMobileMenu();" data-nav-mobile="privacy" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50">Privacy Policy</button>
-        </div>
-    </header>
-
-    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-
-        <!-- Custom Notification Banner (Toast / Message Box - replaces alert()) -->
-        <div id="toast-banner" class="hidden mb-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between transition-all">
-            <span id="toast-message"></span>
-            <button onclick="hideToast()" class="ml-4 opacity-70 hover:opacity-100 focus:outline-none">✕</button>
-        </div>
-
-        <!-- ==================== VIEW 1: HOME (CALCULATOR) ==================== -->
-        <section id="view-home" class="page-view active">
-            
-            <!-- Hero Heading -->
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
-                    Dairy Society FAT &amp; SNF Pricing
-                </span>
-                <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                    Milk Price Calculator
-                </h1>
-                <p class="mt-2.5 text-slate-600 text-sm sm:text-base">
-                    Enter milk quantity, FAT %, and SNF % below to instantly calculate the applicable rate per litre and total amount.
-                </p>
-            </div>
-
-            <!-- Main Calculator Card -->
-            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                <div class="p-6 sm:p-8">
-                    <form id="calc-form" onsubmit="event.preventDefault(); calculatePrice();">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                            
-                            <!-- Input 1: Milk Quantity (Litres) -->
-                            <div>
-                                <label for="input-qty" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Milk Quantity <span class="text-slate-400 font-normal">(Litres)</span>
-                                </label>
-                                <div class="relative">
-                                    <input type="number" id="input-qty" value="10" min="0.1" step="0.1" required
-                                        oninput="calculatePrice()"
-                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 font-semibold text-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium pointer-events-none">L</span>
-                                </div>
-                            </div>
-
-                            <!-- Input 2: FAT % -->
-                            <div>
-                                <label for="input-fat" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    FAT % <span class="text-slate-400 font-normal">(3.0 – 10.0)</span>
-                                </label>
-                                <div class="relative">
-                                    <input type="number" id="input-fat" value="4.0" min="3.0" max="10.0" step="0.1" required
-                                        oninput="calculatePrice()"
-                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 font-semibold text-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium pointer-events-none">%</span>
-                                </div>
-                            </div>
-
-                            <!-- Input 3: SNF % -->
-                            <div>
-                                <label for="input-snf" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    SNF % <span class="text-slate-400 font-normal">(8.0 – 9.5)</span>
-                                </label>
-                                <div class="relative">
-                                    <input type="number" id="input-snf" value="8.5" min="8.0" max="9.5" step="0.1" required
-                                        oninput="calculatePrice()"
-                                        class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 font-semibold text-lg focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium pointer-events-none">%</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Action Buttons -->
-                        <div class="mt-6 flex flex-col sm:flex-row gap-3">
-                            <button type="submit"
-                                class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-                                </svg>
-                                <span>Calculate Total Price</span>
-                            </button>
-                            <button type="button" onclick="resetCalculator()"
-                                class="sm:w-auto px-5 py-3.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium transition text-sm">
-                                Reset
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- Inline Error / Info Alert Box -->
-                    <div id="calc-alert" class="hidden mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start space-x-2.5">
-                        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                        </svg>
-                        <span id="calc-alert-text"></span>
-                    </div>
-
-                    <!-- Result Display Panel -->
-                    <div id="result-panel" class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 p-5 sm:p-6">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-                            <!-- Applicable Rate per Litre -->
-                            <div class="bg-white rounded-xl p-4 border border-slate-200/80 shadow-sm">
-                                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Applicable Rate / Litre</span>
-                                <div class="mt-1 flex items-baseline space-x-1">
-                                    <span class="text-xl font-semibold text-slate-500">₹</span>
-                                    <span id="output-rate" class="text-3xl font-bold text-slate-900">0.00</span>
-                                </div>
-                                <span id="output-meta" class="block mt-1 text-xs text-slate-500">FAT 4.0% • SNF 8.5%</span>
-                            </div>
-
-                            <!-- Total Price -->
-                            <div class="bg-emerald-600 rounded-xl p-4 text-white shadow-sm">
-                                <span class="block text-xs font-semibold uppercase tracking-wider text-emerald-100">Total Price</span>
-                                <div class="mt-1 flex items-baseline space-x-1">
-                                    <span class="text-xl font-semibold text-emerald-100">₹</span>
-                                    <span id="output-total" class="text-3xl sm:text-4xl font-bold tracking-tight">0.00</span>
-                                </div>
-                                <span id="output-formula" class="block mt-1 text-xs text-emerald-100">10 L × ₹0.00</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Optional Client-Side Excel / CSV Upload Bar -->
-                <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div class="flex items-center space-x-2 text-xs text-slate-600">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500" id="chart-status-dot"></span>
-                        <span id="chart-status-text">Using built-in sample FAT vs SNF chart</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label for="excel-upload" class="cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition shadow-sm">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
-                            </svg>
-                            <span>Upload Excel / CSV Chart</span>
-                        </label>
-                        <input type="file" id="excel-upload" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleChartUpload(event)">
-                        <button onclick="switchView('chart')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-emerald-700 hover:bg-emerald-50 transition">
-                            View Table →
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Educational & AdSense-Friendly Content Section -->
-            <div class="max-w-3xl mx-auto mt-12 space-y-8">
-                
-                <!-- How It Works & Formula -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <h2 class="text-lg font-bold text-slate-900 mb-3">How to Use This Calculator</h2>
-                        <ol class="space-y-2.5 text-sm text-slate-600 list-decimal list-inside">
-                            <li>Enter the total <strong class="text-slate-800">Milk Quantity</strong> in litres.</li>
-                            <li>Enter the tested <strong class="text-slate-800">FAT %</strong> value (between 3.0 and 10.0).</li>
-                            <li>Enter the tested <strong class="text-slate-800">SNF %</strong> value (between 8.0 and 9.5).</li>
-                            <li>The tool automatically fetches the exact rate per litre from the active price chart and displays the total amount.</li>
-                        </ol>
-                    </div>
-
-                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                        <h2 class="text-lg font-bold text-slate-900 mb-3">Price Calculation Formula</h2>
-                        <p class="text-sm text-slate-600 mb-3">
-                            Dairy societies determine the payout per litre by matching both FAT % and SNF % against the official pricing matrix.
-                        </p>
-                        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-900 font-mono text-xs sm:text-sm text-center font-semibold">
-                            Total Price (₹) = Quantity (L) × Rate (₹/L)
-                        </div>
-                        <p class="mt-3 text-xs text-slate-500">
-                            <strong>Example:</strong> For 10 Litres of milk at 4.0% FAT and 8.5% SNF, if the chart rate is ₹43.45/L, the total payout is <strong>10 × ₹43.45 = ₹434.50</strong>.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Frequently Asked Questions (FAQ) -->
-                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-                    <h2 class="text-xl font-bold text-slate-900 mb-5">Frequently Asked Questions</h2>
-                    <div class="space-y-4 divide-y divide-slate-100">
-                        <div class="pt-1">
-                            <h3 class="text-sm font-semibold text-slate-900">What is FAT and SNF in milk?</h3>
-                            <p class="mt-1 text-sm text-slate-600">
-                                <strong>FAT</strong> refers to the butterfat content in milk, while <strong>SNF (Solid-Not-Fat)</strong> includes proteins, lactose, and minerals. Together, they determine the nutritional quality and fair market price of milk collected by dairy societies.
-                            </p>
-                        </div>
-                        <div class="pt-4">
-                            <h3 class="text-sm font-semibold text-slate-900">Can I use my own Excel price chart?</h3>
-                            <p class="mt-1 text-sm text-slate-600">
-                                Yes. Click the <strong>"Upload Excel / CSV Chart"</strong> button directly below the calculator to load your society's `.xlsx`, `.xls`, or `.csv` chart in your browser. Your file is processed locally on your device and is never uploaded to any external server.
-                            </p>
-                        </div>
-                        <div class="pt-4">
-                            <h3 class="text-sm font-semibold text-slate-900">What if my SNF or FAT value is outside the chart range?</h3>
-                            <p class="mt-1 text-sm text-slate-600">
-                                The default chart covers FAT from 3.0% to 10.0% and SNF from 8.0% to 9.5%. If you enter a value outside these limits, a clear notice will appear guiding you to the supported range.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ==================== VIEW 2: FULL RATE CHART ==================== -->
-        <section id="view-chart" class="page-view">
-            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">FAT vs SNF Rate Chart</h1>
-                    <p class="text-sm text-slate-600 mt-1">All rates are displayed in Indian Rupees (₹) per Litre.</p>
-                </div>
-                <button onclick="switchView('home')" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition self-start">
-                    <span>← Back to Calculator</span>
-                </button>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto max-h-[65vh] table-scroll">
-                    <table id="rate-chart-table" class="w-full text-sm text-right border-collapse">
-                        <!-- Populated dynamically via JavaScript -->
-                    </table>
-                </div>
-            </div>
-            <p class="mt-3 text-xs text-slate-500 text-center">
-                Tip: Scroll horizontally on mobile devices to view all SNF columns. Highlighted values reflect the currently loaded chart.
-            </p>
-        </section>
-
-        <!-- ==================== VIEW 3: ABOUT US ==================== -->
-        <section id="view-about" class="page-view">
-            <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">About Us</h1>
-                <div class="space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
-                    <p>
-                        Welcome to the <strong>Milk Price Calculator</strong>, a simple, transparent, and easy-to-use digital tool built specifically for dairy societies, milk collection centers, and farmers.
-                    </p>
-                    <p>
-                        Traditionally, checking milk prices against printed FAT vs SNF tables takes time and can lead to manual calculation errors. Our goal is to replace guesswork with instant, accurate calculations accessible from any smartphone or computer.
-                    </p>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                            <div class="text-emerald-700 font-bold text-base mb-1">Fast &amp; Simple</div>
-                            <p class="text-xs text-slate-600">Only 3 inputs required on the home page for instant results.</p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                            <div class="text-emerald-700 font-bold text-base mb-1">Transparent</div>
-                            <p class="text-xs text-slate-600">Inspect the complete FAT vs SNF rate chart anytime.</p>
-                        </div>
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                            <div class="text-emerald-700 font-bold text-base mb-1">Privacy First</div>
-                            <p class="text-xs text-slate-600">Calculations and Excel uploads run locally in your browser.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== VIEW 4: CONTACT US ==================== -->
-        <section id="view-contact" class="page-view">
-            <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Contact Us</h1>
-                <p class="text-sm text-slate-600 mb-6">
-                    Have questions about the milk rate chart, updated society pricing, or website feedback? Send us a message below.
-                </p>
-
-                <form onsubmit="handleContactSubmit(event)" class="space-y-4">
-                    <div>
-                        <label for="contact-name" class="block text-sm font-medium text-slate-700 mb-1">Your Name</label>
-                        <input type="text" id="contact-name" required placeholder="Enter your full name"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
-                    </div>
-                    <div>
-                        <label for="contact-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-                        <input type="email" id="contact-email" required placeholder="you@example.com"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm">
-                    </div>
-                    <div>
-                        <label for="contact-message" class="block text-sm font-medium text-slate-700 mb-1">Message</label>
-                        <textarea id="contact-message" rows="4" required placeholder="How can we help you?"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"></textarea>
-                    </div>
-                    <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
-                        Send Message
-                    </button>
-                </form>
-
-                <div class="mt-8 pt-6 border-t border-slate-200 text-sm text-slate-600">
-                    <p><strong>Direct Email:</strong> <span class="text-emerald-700">contact@yourdomain.com</span></p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== VIEW 5: PRIVACY POLICY & DISCLAIMER ==================== -->
-        <section id="view-privacy" class="page-view">
-            <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Privacy Policy &amp; Disclaimer</h1>
-                <p class="text-xs text-slate-500 mb-6">Last Updated: December 2026</p>
-
-                <div class="space-y-5 text-sm text-slate-600 leading-relaxed">
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900 mb-1">1. Information We Collect</h2>
-                        <p>
-                            Our Milk Price Calculator operates entirely inside your web browser. We do not collect, store, or transmit your entered milk quantities, FAT/SNF values, or uploaded Excel/CSV files to any server.
-                        </p>
-                    </div>
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900 mb-1">2. Cookies &amp; Third-Party Advertising</h2>
-                        <p>
-                            This website may display advertisements served by Google AdSense or other third-party ad networks. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites on the internet. Users may opt out of personalized advertising by visiting Google's Ads Settings.
-                        </p>
-                    </div>
-                    <div>
-                        <h2 class="text-base font-bold text-slate-900 mb-1">3. Disclaimer</h2>
-                        <p>
-                            The built-in FAT vs SNF pricing matrix is provided as a reference tool. While we strive to keep all calculations accurate, please always verify final settlement payouts against the official printed chart issued by your respective dairy cooperative or society.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- ==================== FOOTER ==================== -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-            <div>
-                &copy; <span id="current-year"></span> <strong class="text-slate-700">Milk Price Calculator</strong>. All rights reserved.
-            </div>
-            <div class="flex flex-wrap justify-center gap-4">
-                <button onclick="switchView('home')" class="hover:text-emerald-700 transition">Home</button>
-                <button onclick="switchView('chart')" class="hover:text-emerald-700 transition">Rate Chart</button>
-                <button onclick="switchView('about')" class="hover:text-emerald-700 transition">About</button>
-                <button onclick="switchView('contact')" class="hover:text-emerald-700 transition">Contact</button>
-                <button onclick="switchView('privacy')" class="hover:text-emerald-700 transition">Privacy Policy</button>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ==================== APPLICATION LOGIC ==================== -->
-    <script>
-        /**
-         * =========================================================================
-         * 1. BUILT-IN FAT vs SNF PRICE CHART (Easy to Edit)
-         * =========================================================================
-         * You can replace the rates below with your exact Excel chart values.
-         * Format: "FAT": { "SNF": rate_per_litre, ... }
-         * Sample follows the standard Sudha/dairy pattern:
-         * FAT 3.0, SNF 8.0 = ₹36.00 | SNF step ≈ +₹0.29 | FAT step ≈ +₹0.60
-         */
-        function generateDefaultChart() {
-            const chart = {};
-            const baseFat = 3.0;
-            const baseSnf = 8.0;
-            const baseRate = 36.00;
-            const snfIncrement = 0.29; // approx increment per 0.1 SNF
-            const fatIncrement = 0.60; // approx increment per 0.1 FAT
-
-            for (let f = 30; f <= 100; f++) {
-                const fatKey = (f / 10).toFixed(1);
-                chart[fatKey] = {};
-                const fatSteps = f - 30;
-
-                for (let s = 80; s <= 95; s++) {
-                    const snfKey = (s / 10).toFixed(1);
-                    const snfSteps = s - 80;
-                    const rate = baseRate + (fatSteps * fatIncrement) + (snfSteps * snfIncrement);
-                    chart[fatKey][snfKey] = Number(rate.toFixed(2));
-                }
-            }
-            return chart;
-        }
-
-        // Editable master object used by the calculator and Rate Chart table
-        let MILK_RATE_CHART = generateDefaultChart();
-
-        /**
-         * Helper to retrieve sorted FAT and SNF keys from the active chart
-         */
-        function getChartAxes() {
-            const fatKeys = Object.keys(MILK_RATE_CHART).sort((a, b) => parseFloat(a) - parseFloat(b));
-            const snfSet = new Set();
-            fatKeys.forEach(f => {
-                Object.keys(MILK_RATE_CHART[f]).forEach(s => snfSet.add(s));
-            });
-            const snfKeys = Array.from(snfSet).sort((a, b) => parseFloat(a) - parseFloat(b));
-            return { fatKeys, snfKeys };
-        }
-
-        /**
-         * =========================================================================
-         * 2. CALCULATOR LOGIC
-         * =========================================================================
-         */
-        function calculatePrice() {
-            const qtyInput = document.getElementById('input-qty').value;
-            const fatInput = document.getElementById('input-fat').value;
-            const snfInput = document.getElementById('input-snf').value;
-
-            const alertBox = document.getElementById('calc-alert');
-            const alertText = document.getElementById('calc-alert-text');
-            const outputRate = document.getElementById('output-rate');
-            const outputTotal = document.getElementById('output-total');
-            const outputMeta = document.getElementById('output-meta');
-            const outputFormula = document.getElementById('output-formula');
-
-            // Reset alert
-            alertBox.classList.add('hidden');
-
-            const qty = parseFloat(qtyInput);
-            const fat = parseFloat(fatInput);
-            const snf = parseFloat(snfInput);
-
-            if (isNaN(qty) || qty <= 0) {
-                showCalcAlert("Please enter a valid milk quantity greater than 0 litres.");
-                outputRate.textContent = "0.00";
-                outputTotal.textContent = "0.00";
-                return;
-            }
-
-            if (isNaN(fat) || isNaN(snf)) {
-                showCalcAlert("Please enter both FAT % and SNF % values.");
-                return;
-            }
-
-            const fatKey = fat.toFixed(1);
-            const snfKey = snf.toFixed(1);
-
-            const fatRow = MILK_RATE_CHART[fatKey];
-            const rate = fatRow ? fatRow[snfKey] : undefined;
-
-            if (rate === undefined || isNaN(rate)) {
-                const { fatKeys, snfKeys } = getChartAxes();
-                const minFat = fatKeys[0] || "3.0";
-                const maxFat = fatKeys[fatKeys.length - 1] || "10.0";
-                const minSnf = snfKeys[0] || "8.0";
-                const maxSnf = snfKeys[snfKeys.length - 1] || "9.5";
-
-                showCalcAlert(
-                    `No rate found for FAT ${fatKey}% and SNF ${snfKey}%. Available range in the active chart is FAT ${minFat}% – ${maxFat}% and SNF ${minSnf}% – ${maxSnf}%.`
-                );
-                outputRate.textContent = "—";
-                outputTotal.textContent = "—";
-                outputMeta.textContent = `FAT ${fatKey}% • SNF ${snfKey}% (Out of range)`;
-                outputFormula.textContent = `Adjust FAT/SNF within chart limits`;
-                return;
-            }
-
-            const total = qty * rate;
-
-            // Update UI with formatted Indian currency style
-            outputRate.textContent = rate.toFixed(2);
-            outputTotal.textContent = total.toLocaleString('en-IN', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            });
-            outputMeta.textContent = `FAT ${fatKey}% • SNF ${snfKey}%`;
-            outputFormula.textContent = `${qty} L × ₹${rate.toFixed(2)}`;
-        }
-
-        function showCalcAlert(message) {
-            const alertBox = document.getElementById('calc-alert');
-            const alertText = document.getElementById('calc-alert-text');
-            alertText.textContent = message;
-            alertBox.classList.remove('hidden');
-        }
-
-        function resetCalculator() {
-            document.getElementById('input-qty').value = "10";
-            document.getElementById('input-fat').value = "4.0";
-            document.getElementById('input-snf').value = "8.5";
-            calculatePrice();
-        }
-
-        /**
-         * =========================================================================
-         * 3. RENDER FULL RATE CHART TABLE
-         * =========================================================================
-         */
-        function renderRateChartTable() {
-            const table = document.getElementById('rate-chart-table');
-            const { fatKeys, snfKeys } = getChartAxes();
-
-            let html = '<thead class="bg-slate-100 text-slate-700 sticky top-0 z-20"><tr>';
-            html += '<th class="sticky-col bg-slate-200 px-3 py-3 text-left font-bold border-b border-r border-slate-300 whitespace-nowrap">FAT \\ SNF</th>';
-
-            snfKeys.forEach(snf => {
-                html += `<th class="px-3 py-3 font-semibold border-b border-slate-200 whitespace-nowrap">${snf}%</th>`;
-            });
-            html += '</tr></thead><tbody>';
-
-            fatKeys.forEach((fat, rowIdx) => {
-                const rowBg = rowIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
-                html += `<tr class="${rowBg} hover:bg-emerald-50/60 transition-colors">`;
-                html += `<td class="sticky-col ${rowIdx % 2 === 0 ? 'bg-slate-50' : 'bg-slate-100'} px-3 py-2 text-left font-bold text-slate-800 border-b border-r border-slate-200 whitespace-nowrap">${fat}%</td>`;
-
-                snfKeys.forEach(snf => {
-                    const val = MILK_RATE_CHART[fat][snf];
-                    const formatted = val !== undefined ? val.toFixed(2) : '—';
-                    html += `<td class="px-3 py-2 text-slate-600 border-b border-slate-100 whitespace-nowrap">${formatted}</td>`;
-                });
-                html += '</tr>';
-            });
-
-            html += '</tbody>';
-            table.innerHTML = html;
-        }
-
-        /**
-         * =========================================================================
-         * 4. OPTIONAL EXCEL / CSV CHART UPLOAD (CLIENT-SIDE)
-         * =========================================================================
-         */
-        function handleChartUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            if (typeof XLSX === 'undefined') {
-                showToast("Excel parser library failed to load. Please check your internet connection.", "error");
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-                    if (!rows || rows.length < 2) {
-                        throw new Error("The uploaded sheet appears to be empty.");
-                    }
-
-                    // Expect Row 0 = [label, SNF1, SNF2, ...], Subsequent rows = [FAT, rate1, rate2, ...]
-                    const headerRow = rows[0];
-                    const snfHeaders = [];
-                    for (let c = 1; c < headerRow.length; c++) {
-                        const val = parseFloat(headerRow[c]);
-                        if (!isNaN(val)) {
-                            snfHeaders.push({ colIndex: c, key: val.toFixed(1) });
-                        }
-                    }
-
-                    if (snfHeaders.length === 0) {
-                        throw new Error("Could not find numeric SNF headers in the first row (starting from column B).");
-                    }
-
-                    const newChart = {};
-                    let count = 0;
-
-                    for (let r = 1; r < rows.length; r++) {
-                        const row = rows[r];
-                        const fatVal = parseFloat(row[0]);
-                        if (isNaN(fatVal)) continue;
-
-                        const fatKey = fatVal.toFixed(1);
-                        newChart[fatKey] = {};
-
-                        snfHeaders.forEach(snf => {
-                            const rateVal = parseFloat(row[snf.colIndex]);
-                            if (!isNaN(rateVal)) {
-                                newChart[fatKey][snf.key] = Number(rateVal.toFixed(2));
-                                count++;
-                            }
-                        });
-                    }
-
-                    if (count === 0) {
-                        throw new Error("No valid numeric FAT vs SNF rate entries found.");
-                    }
-
-                    // Update active chart & re-render
-                    MILK_RATE_CHART = newChart;
-                    renderRateChartTable();
-                    calculatePrice();
-
-                    document.getElementById('chart-status-text').textContent = `Active: ${file.name} (${count} rates loaded)`;
-                    document.getElementById('chart-status-dot').className = "w-2 h-2 rounded-full bg-blue-500";
-                    showToast(`Successfully loaded "${file.name}" (${count} rates). Calculator updated!`, "success");
-
-                } catch (err) {
-                    showToast("Error reading file: " + err.message, "error");
-                }
-            };
-            reader.onerror = function () {
-                showToast("Could not read the selected file.", "error");
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
-        /**
-         * =========================================================================
-         * 5. NAVIGATION & UI HELPERS
-         * =========================================================================
-         */
-        function switchView(viewId) {
-            // Hide all views
-            document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
-            // Show target view
-            const target = document.getElementById(`view-${viewId}`);
-            if (target) target.classList.add('active');
-
-            // Update desktop nav styling
-            document.querySelectorAll('.nav-link').forEach(btn => {
-                if (btn.dataset.nav === viewId) {
-                    btn.className = "nav-link px-3 py-2 rounded-lg text-sm font-medium transition-colors text-emerald-700 bg-emerald-50";
-                } else {
-                    btn.className = "nav-link px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-slate-100 transition-colors";
-                }
-            });
-
-            // Update mobile nav styling
-            document.querySelectorAll('.mobile-nav-link').forEach(btn => {
-                if (btn.dataset.navMobile === viewId) {
-                    btn.className = "mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50";
-                } else {
-                    btn.className = "mobile-nav-link block w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50";
-                }
-            });
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            const openIcon = document.getElementById('menu-icon-open');
-            const closeIcon = document.getElementById('menu-icon-close');
-            const isHidden = menu.classList.contains('hidden');
-
-            menu.classList.toggle('hidden');
-            openIcon.classList.toggle('hidden', isHidden);
-            closeIcon.classList.toggle('hidden', !isHidden);
-        }
-
-        function showToast(message, type = "success") {
-            const banner = document.getElementById('toast-banner');
-            const msgEl = document.getElementById('toast-message');
-            msgEl.textContent = message;
-
-            if (type === "error") {
-                banner.className = "mb-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between bg-red-50 border-red-200 text-red-800";
-            } else {
-                banner.className = "mb-6 p-4 rounded-xl border text-sm font-medium flex items-center justify-between bg-emerald-50 border-emerald-200 text-emerald-800";
-            }
-            banner.classList.remove('hidden');
-        }
-
-        function hideToast() {
-            document.getElementById('toast-banner').classList.add('hidden');
-        }
-
-        function handleContactSubmit(event) {
-            event.preventDefault();
-            const name = document.getElementById('contact-name').value;
-            event.target.reset();
-            showToast(`Thank you, ${name}! Your message has been received. We will get back to you soon.`, "success");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Initialize application on load
-        window.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('current-year').textContent = new Date().getFullYear();
-            renderRateChartTable();
-            calculatePrice();
-        });
-    </script>
+      </div>
+    </section>
+
+    <section id="page-about" class="page-section">
+      <div class="card">
+        <h1>About Us</h1>
+        <p class="subtitle">HariHarnath Milk Price Calculator</p>
+        <p style="line-height: 1.7; color: var(--muted);">
+          HariHarnath Dairy Calculator is a simple utility created to help dairy society members
+          and farmers calculate milk prices accurately based on quantity (litres), FAT %, and SNF %.
+          All rates are fixed according to the official society rate chart.
+        </p>
+      </div>
+    </section>
+
+    <section id="page-contact" class="page-section">
+      <div class="card">
+        <h1>Contact Us</h1>
+        <p class="subtitle">Have a question about the calculator or rates?</p>
+        <p style="line-height: 1.7; color: var(--muted);">
+          For inquiries regarding milk pricing or technical issues with this website, please reach
+          out to the society administrator or email us at <strong>admin@hariharnath.com</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section id="page-privacy" class="page-section">
+      <div class="card">
+        <h1>Privacy Policy</h1>
+        <p class="subtitle">Last updated: December 2026</p>
+        <p style="line-height: 1.7; color: var(--muted);">
+          HariHarnath.com does not collect or store any personal data entered into the milk price
+          calculator. All calculations happen locally in your browser. Third-party services such as
+          Google AdSense may use cookies to serve relevant ads based on standard web practices.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 hariharnath.com |
+    <a onclick="showPage('about')">About</a> |
+    <a onclick="showPage('contact')">Contact</a> |
+    <a onclick="showPage('privacy')">Privacy Policy</a>
+  </footer>
+
+  <script>
+    const MILK_RATE_CHART = {
+      "3.0": {"8.0":36,"8.1":36.29,"8.2":36.58,"8.3":36.86,"8.4":37.15,"8.5":37.44,"8.6":37.73,"8.7":38.02,"8.8":38.3},
+      "3.1": {"8.0":36.43,"8.1":36.72,"8.2":37.01,"8.3":37.3,"8.4":37.58,"8.5":37.87,"8.6":38.16,"8.7":38.45,"8.8":38.74},
+      "3.2": {"8.0":36.86,"8.1":37.15,"8.2":37.44,"8.3":37.73,"8.4":38.02,"8.5":38.3,"8.6":38.59,"8.7":38.88,"8.8":39.17},
+      "3.3": {"8.0":37.3,"8.1":37.58,"8.2":37.87,"8.3":38.16,"8.4":38.45,"8.5":38.74,"8.6":39.02,"8.7":39.31,"8.8":39.6},
+      "3.4": {"8.0":37.73,"8.1":38.02,"8.2":38.3,"8.3":38.59,"8.4":38.88,"8.5":39.17,"8.6":39.46,"8.7":39.74,"8.8":40.03},
+      "3.5": {"8.0":38.16,"8.1":38.45,"8.2":38.74,"8.3":39.02,"8.4":39.31,"8.5":39.6,"8.6":39.89,"8.7":40.18,"8.8":40.46},
+      "3.6": {"8.0":38.59,"8.1":38.88,"8.2":39.17,"8.3":39.46,"8.4":39.74,"8.5":40.03,"8.6":40.32,"8.7":40.61,"8.8":40.9},
+      "3.7": {"8.0":39.02,"8.1":39.31,"8.2":39.6,"8.3":39.89,"8.4":40.18,"8.5":40.46,"8.6":40.75,"8.7":41.04,"8.8":41.33},
+      "3.8": {"8.0":39.46,"8.1":39.74,"8.2":40.03,"8.3":40.32,"8.4":40.61,"8.5":40.9,"8.6":41.18,"8.7":41.47,"8.8":41.76},
+      "3.9": {"8.0":39.89,"8.1":40.18,"8.2":40.46,"8.3":40.75,"8.4":41.04,"8.5":41.33,"8.6":41.62,"8.7":41.9,"8.8":42.19},
+      "4.0": {"8.0":40.32,"8.1":40.61,"8.2":40.9,"8.3":41.18,"8.4":41.47,"8.5":41.76,"8.6":42.05,"8.7":42.34,"8.8":42.62},
+      "4.1": {"8.0":40.75,"8.1":41.04,"8.2":41.33,"8.3":41.62,"8.4":41.9,"8.5":42.19,"8.6":42.48,"8.7":42.77,"8.8":43.06},
+      "4.2": {"8.0":41.18,"8.1":41.47,"8.2":41.76,"8.3":42.05,"8.4":42.34,"8.5":42.62,"8.6":42.91,"8.7":43.2,"8.8":43.49},
+      "4.3": {"8.0":41.62,"8.1":41.9,"8.2":42.19,"8.3":42.48,"8.4":42.77,"8.5":43.06,"8.6":43.34,"8.7":43.63,"8.8":43.92},
+      "4.4": {"8.0":42.05,"8.1":42.34,"8.2":42.62,"8.3":42.91,"8.4":43.2,"8.5":43.49,"8.6":43.78,"8.7":44.06,"8.8":44.35},
+      "4.5": {"8.0":42.48,"8.1":42.77,"8.2":43.06,"8.3":43.34,"8.4":43.63,"8.5":43.92,"8.6":44.21,"8.7":44.5,"8.8":44.78},
+      "4.6": {"8.0":42.91,"8.1":43.2,"8.2":43.49,"8.3":43.78,"8.4":44.06,"8.5":44.35,"8.6":44.64,"8.7":44.93,"8.8":45.22},
+      "4.7": {"8.0":43.34,"8.1":43.63,"8.2":43.92,"8.3":44.21,"8.4":44.5,"8.5":44.78,"8.6":45.07,"8.7":45.36,"8.8":45.65},
+      "4.8": {"8.0":43.78,"8.1":44.06,"8.2":44.35,"8.3":44.64,"8.4":44.93,"8.5":45.22,"8.6":45.5,"8.7":45.79,"8.8":46.08},
+      "4.9": {"8.0":44.21,"8.1":44.5,"8.2":44.78,"8.3":45.07,"8.4":45.36,"8.5":45.65,"8.6":45.94,"8.7":46.22,"8.8":46.51},
+      "5.0": {"8.0":44.64,"8.1":44.93,"8.2":45.22,"8.3":45.5,"8.4":45.79,"8.5":46.08,"8.6":46.37,"8.7":46.66,"8.8":46.94},
+      "5.1": {"8.0":45.07,"8.1":45.36,"8.2":45.65,"8.3":45.94,"8.4":46.22,"8.5":46.51,"8.6":46.8,"8.7":47.09,"8.8":47.38},
+      "5.2": {"8.0":45.5,"8.1":45.79,"8.2":46.08,"8.3":46.37,"8.4":46.66,"8.5":46.94,"8.6":47.23,"8.7":47.52,"8.8":47.81},
+      "5.3": {"8.0":45.94,"8.1":46.22,"8.2":46.51,"8.3":46.8,"8.4":47.09,"8.5":47.38,"8.6":47.66,"8.7":47.95,"8.8":48.24},
+      "5.4": {"8.0":46.37,"8.1":46.65,"8.2":46.94,"8.3":47.23,"8.4":47.52,"8.5":47.81,"8.6":48.1,"8.7":48.38,"8.8":48.67},
+      "5.5": {"8.4":47.95,"8.5":48.24,"8.6":48.53,"8.7":48.82,"8.8":49.1,"8.9":49.39,"9.0":49.68,"9.1":49.97,"9.2":50.26},
+      "5.6": {"8.4":48.38,"8.5":48.67,"8.6":48.96,"8.7":49.25,"8.8":49.54,"8.9":49.82,"9.0":50.11,"9.1":50.4,"9.2":50.69},
+      "5.7": {"8.4":48.82,"8.5":49.1,"8.6":49.39,"8.7":49.68,"8.8":49.97,"8.9":50.26,"9.0":50.54,"9.1":50.83,"9.2":51.12},
+      "5.8": {"8.4":49.25,"8.5":49.54,"8.6":49.82,"8.7":50.11,"8.8":50.4,"8.9":50.69,"9.0":50.98,"9.1":51.26,"9.2":51.55},
+      "5.9": {"8.4":49.68,"8.5":49.97,"8.6":50.26,"8.7":50.54,"8.8":50.83,"8.9":51.12,"9.0":51.41,"9.1":51.7,"9.2":51.98},
+      "6.0": {"8.4":49.35,"8.5":49.61,"8.6":49.86,"8.7":50.12,"8.8":50.37,"8.9":50.63,"9.0":50.88,"9.1":51.13,"9.2":51.39,"9.3":51.64,"9.4":51.9,"9.5":52.15},
+      "6.1": {"8.4":50.18,"8.5":50.43,"8.6":50.69,"8.7":50.95,"8.8":51.21,"8.9":51.47,"9.0":51.73,"9.1":51.99,"9.2":52.25,"9.3":52.5,"9.4":52.76,"9.5":53.02},
+      "6.2": {"8.4":51,"8.5":51.26,"8.6":51.52,"8.7":51.79,"8.8":52.05,"8.9":52.31,"9.0":52.58,"9.1":52.84,"9.2":53.1,"9.3":53.36,"9.4":53.63,"9.5":53.89},
+      "6.3": {"8.4":51.82,"8.5":52.09,"8.6":52.36,"8.7":52.62,"8.8":52.89,"8.9":53.16,"9.0":53.42,"9.1":53.69,"9.2":53.96,"9.3":54.23,"9.4":54.49,"9.5":54.76},
+      "6.4": {"8.4":52.64,"8.5":52.92,"8.6":53.19,"8.7":53.46,"8.8":53.73,"8.9":54,"9.0":54.27,"9.1":54.54,"9.2":54.81,"9.3":55.09,"9.4":55.36,"9.5":55.63},
+      "6.5": {"8.4":53.47,"8.5":53.74,"8.6":54.02,"8.7":54.29,"8.8":54.57,"8.9":54.84,"9.0":55.12,"9.1":55.4,"9.2":55.67,"9.3":55.95,"9.4":56.22,"9.5":56.5},
+      "6.6": {"8.4":54.29,"8.5":54.57,"8.6":54.85,"8.7":55.13,"8.8":55.41,"8.9":55.69,"9.0":55.97,"9.1":56.25,"9.2":56.53,"9.3":56.81,"9.4":57.09,"9.5":57.37},
+      "6.7": {"8.4":55.11,"8.5":55.4,"8.6":55.68,"8.7":55.96,"8.8":56.25,"8.9":56.53,"9.0":56.82,"9.1":57.1,"9.2":57.38,"9.3":57.67,"9.4":57.95,"9.5":58.24},
+      "6.8": {"8.4":55.93,"8.5":56.22,"8.6":56.51,"8.7":56.8,"8.8":57.09,"8.9":57.38,"9.0":57.66,"9.1":57.95,"9.2":58.24,"9.3":58.53,"9.4":58.82,"9.5":59.11},
+      "6.9": {"8.4":56.76,"8.5":57.05,"8.6":57.34,"8.7":57.63,"8.8":57.93,"8.9":58.22,"9.0":58.51,"9.1":58.8,"9.2":59.1,"9.3":59.39,"9.4":59.68,"9.5":59.97},
+      "7.0": {"8.4":57.58,"8.5":57.88,"8.6":58.17,"8.7":58.47,"8.8":58.77,"8.9":59.06,"9.0":59.36,"9.1":59.66,"9.2":59.95,"9.3":60.25,"9.4":60.55,"9.5":60.84},
+      "7.1": {"8.4":58.4,"8.5":58.7,"8.6":59,"8.7":59.3,"8.8":59.61,"8.9":59.91,"9.0":60.21,"9.1":60.51,"9.2":60.81,"9.3":61.11,"9.4":61.41,"9.5":61.71},
+      "7.2": {"8.4":59.22,"8.5":59.53,"8.6":59.83,"8.7":60.14,"8.8":60.45,"8.9":60.75,"9.0":61.06,"9.1":61.36,"9.2":61.67,"9.3":61.97,"9.4":62.28,"9.5":62.58},
+      "7.3": {"8.4":60.05,"8.5":60.36,"8.6":60.67,"8.7":60.98,"8.8":61.28,"8.9":61.59,"9.0":61.9,"9.1":62.21,"9.2":62.52,"9.3":62.83,"9.4":63.14,"9.5":63.45},
+      "7.4": {"8.4":60.87,"8.5":61.18,"8.6":61.5,"8.7":61.81,"8.8":62.12,"8.9":62.44,"9.0":62.75,"9.1":63.07,"9.2":63.38,"9.3":63.69,"9.4":64.01,"9.5":64.32},
+      "7.5": {"8.4":61.69,"8.5":62.01,"8.6":62.33,"8.7":62.65,"8.8":62.96,"8.9":63.28,"9.0":63.6,"9.1":63.92,"9.2":64.24,"9.3":64.55,"9.4":64.87,"9.5":65.19},
+      "7.6": {"8.4":62.51,"8.5":62.84,"8.6":63.16,"8.7":63.48,"8.8":63.8,"8.9":64.13,"9.0":64.45,"9.1":64.77,"9.2":65.09,"9.3":65.41,"9.4":65.74,"9.5":66.06},
+      "7.7": {"8.4":63.34,"8.5":63.66,"8.6":63.99,"8.7":64.32,"8.8":64.64,"8.9":64.97,"9.0":65.3,"9.1":65.62,"9.2":65.95,"9.3":66.28,"9.4":66.6,"9.5":66.93},
+      "7.8": {"8.4":64.16,"8.5":64.49,"8.6":64.82,"8.7":65.15,"8.8":65.48,"8.9":65.81,"9.0":66.14,"9.1":66.47,"9.2":66.81,"9.3":67.14,"9.4":67.47,"9.5":67.8},
+      "7.9": {"8.4":64.98,"8.5":65.32,"8.6":65.65,"8.7":65.99,"8.8":66.32,"8.9":66.66,"9.0":66.99,"9.1":67.33,"9.2":67.66,"9.3":68,"9.4":68.33,"9.5":68.67},
+      "8.0": {"8.4":65.8,"8.5":66.14,"8.6":66.48,"8.7":66.82,"8.8":67.16,"8.9":67.5,"9.0":67.84,"9.1":68.18,"9.2":68.52,"9.3":68.86,"9.4":69.2,"9.5":69.54},
+      "8.1": {"8.4":66.63,"8.5":66.97,"8.6":67.31,"8.7":67.66,"8.8":68,"8.9":68.34,"9.0":68.69,"9.1":69.03,"9.2":69.32,"9.3":69.72,"9.4":70.06,"9.5":70.41},
+      "8.2": {"8.4":67.45,"8.5":67.8,"8.6":68.15,"8.7":68.49,"8.8":68.84,"8.9":69.19,"9.0":69.54,"9.1":69.88,"9.2":70.23,"9.3":70.58,"9.4":70.93,"9.5":71.22},
+      "8.3": {"8.4":68.27,"8.5":68.62,"8.6":68.98,"8.7":69.33,"8.8":69.68,"8.9":70.03,"9.0":70.36,"9.1":70.74,"9.2":71.09,"9.3":71.44,"9.4":71.79,"9.5":72.14},
+      "8.4": {"8.4":69.1,"8.5":69.45,"8.6":69.81,"8.7":70.16,"8.8":70.52,"8.9":70.88,"9.0":71.23,"9.1":71.59,"9.2":71.94,"9.3":72.3,"9.4":72.66,"9.5":73.01},
+      "8.5": {"8.4":69.92,"8.5":70.28,"8.6":70.64,"8.7":70.71,"8.8":71.36,"8.9":71.72,"9.0":72.08,"9.1":72.44,"9.2":72.8,"9.3":73.16,"9.4":73.52,"9.5":73.88},
+      "8.6": {"8.4":70.74,"8.5":71.1,"8.6":71.47,"8.7":71.83,"8.8":72.2,"8.9":72.56,"9.0":72.93,"9.1":73.29,"9.2":73.66,"9.3":74.02,"9.4":74.39,"9.5":74.75},
+      "8.7": {"8.4":71.56,"8.5":71.93,"8.6":72.3,"8.7":72.67,"8.8":73.04,"8.9":73.41,"9.0":73.78,"9.1":74.14,"9.2":74.51,"9.3":74.88,"9.4":75.25,"9.5":75.62},
+      "8.8": {"8.4":72.39,"8.5":72.76,"8.6":73.13,"8.7":73.5,"8.8":73.88,"8.9":74.25,"9.0":74.62,"9.1":75,"9.2":75.37,"9.3":75.74,"9.4":76.12,"9.5":76.49},
+      "8.9": {"8.4":73.21,"8.5":73.59,"8.6":73.96,"8.7":74.34,"8.8":74.72,"8.9":75.09,"9.0":75.47,"9.1":75.85,"9.2":76.23,"9.3":76.6,"9.4":76.98,"9.5":77.36},
+      "9.0": {"8.4":74.03,"8.5":74.41,"8.6":74.79,"8.7":75.18,"8.8":75.56,"8.9":75.94,"9.0":76.32,"9.1":76.7,"9.2":77.08,"9.3":77.46,"9.4":77.85,"9.5":78.23},
+      "9.1": {"8.4":74.85,"8.5":75.24,"8.6":75.62,"8.7":76.01,"8.8":76.4,"8.9":76.78,"9.0":77.17,"9.1":77.55,"9.2":77.94,"9.3":78.33,"9.4":78.71,"9.5":79.1},
+      "9.2": {"8.4":75.68,"8.5":76.02,"8.6":76.46,"8.7":76.85,"8.8":77.24,"8.9":77.63,"9.0":78.02,"9.1":78.41,"9.2":78.8,"9.3":79.19,"9.4":79.58,"9.5":79.97},
+      "9.3": {"8.4":76.5,"8.5":76.89,"8.6":77.29,"8.7":77.68,"8.8":78.08,"8.9":78.47,"9.0":78.86,"9.1":79.26,"9.2":79.65,"9.3":80.05,"9.4":80.44,"9.5":80.84},
+      "9.4": {"8.4":77.32,"8.5":77.72,"8.6":78.12,"8.7":78.52,"8.8":78.91,"8.9":79.31,"9.0":79.71,"9.1":80.11,"9.2":80.51,"9.3":80.91,"9.4":81.31,"9.5":81.7},
+      "9.5": {"8.4":78.14,"8.5":78.55,"8.6":78.95,"8.7":79.35,"8.8":79.75,"8.9":80.16,"9.0":80.56,"9.1":80.96,"9.2":81.37,"9.3":81.77,"9.4":82.17,"9.5":82.57},
+      "9.6": {"8.4":78.97,"8.5":79.37,"8.6":79.78,"8.7":80.19,"8.8":80.59,"8.9":81,"9.0":81.41,"9.1":81.82,"9.2":82.22,"9.3":82.63,"9.4":83.04,"9.5":83.44},
+      "9.7": {"8.4":79.79,"8.5":80.2,"8.6":80.61,"8.7":81.02,"8.8":81.43,"8.9":81.54,"9.0":82.26,"9.1":82.67,"9.2":83.03,"9.3":83.49,"9.4":83.9,"9.5":84.31},
+      "9.8": {"8.4":80.61,"8.5":81.03,"8.6":81.44,"8.7":81.86,"8.8":82.27,"8.9":82.69,"9.0":83.1,"9.1":83.52,"9.2":83.94,"9.3":84.35,"9.4":84.77,"9.5":85.18},
+      "9.9": {"8.4":81.43,"8.5":81.85,"8.6":82.27,"8.7":82.69,"8.8":83.11,"8.9":83.53,"9.0":83.95,"9.1":84.37,"9.2":84.79,"9.3":85.21,"9.4":85.63,"9.5":86.05},
+      "10.0": {"8.4":82.26,"8.5":82.68,"8.6":83.1,"8.7":83.53,"8.8":83.95,"8.9":84.38,"9.0":84.8,"9.1":85.22,"9.2":85.65,"9.3":86.07,"9.4":86.5,"9.5":86.92}
+    };
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('nav a').forEach(link => link.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
+      const activeNav = document.getElementById('nav-' + pageId);
+      if (activeNav) activeNav.classList.add('active');
+    }
+
+    function calculatePrice(event) {
+      event.preventDefault();
+
+      const qty = parseFloat(document.getElementById('milkQty').value);
+      const fatRaw = parseFloat(document.getElementById('fatPct').value);
+      const snfRaw = parseFloat(document.getElementById('snfPct').value);
+
+      if (isNaN(qty) || qty <= 0) {
+        showError("Please enter a valid milk quantity greater than 0.");
+        return;
+      }
+
+      if (isNaN(fatRaw) || fatRaw < 3.0 || fatRaw > 10.0 || isNaN(snfRaw) || snfRaw < 8.0 || snfRaw > 9.5) {
+        showError("Not in range");
+        return;
+      }
+
+      const fatKey = fatRaw.toFixed(1);
+      const snfKey = snfRaw.toFixed(1);
+
+      const fatRow = MILK_RATE_CHART[fatKey];
+      const rate = fatRow ? fatRow[snfKey] : undefined;
+
+      if (rate === undefined || rate === null || isNaN(rate)) {
+        showError("Not in range");
+        return;
+      }
+
+      const total = qty * rate;
+      const resultBox = document.getElementById('resultBox');
+      resultBox.className = "result-box success";
+      resultBox.innerHTML = `
+        <div>Total Price</div>
+        <div class="total-price">₹ ${total.toFixed(2)}</div>
+        <div class="rate-detail">Rate: ₹ ${rate.toFixed(2)} / litre  |  ${qty} L  |  FAT ${fatKey}%  |  SNF ${snfKey}%</div>
+      `;
+    }
+
+    function showError(msg) {
+      const resultBox = document.getElementById('resultBox');
+      resultBox.className = "result-box error";
+      resultBox.innerHTML = `<strong>${msg}</strong>`;
+    }
+  </script>
 </body>
 </html>
